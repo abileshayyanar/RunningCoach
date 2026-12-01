@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2d">
+  <meta name="description" content="Your personal running plan and workout tracker.">
+  <link rel="manifest" href="/static/manifest.json">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <title>Stride — Running Coach</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">S</div>
+    <div><div class="brand">STRIDE</div><div class="tagline">YOUR PERSONAL RUNNING COACH</div></div>
+    <div class="status"><span class="status-dot"></span><span id="who">STRIDE</span> · <button class="status-btn" id="logout-btn">LOG OUT</button></div>
+  </header>
+
+  <main class="page">
+    <section class="welcome">
+      <p class="eyebrow" id="today-label">YOUR RUNNING OVERVIEW</p>
+      <h1>Build your next<br><span>personal best.</span></h1>
+      <p class="subhead">A training space that grows with you. No subscriptions, no noise.</p>
+    </section>
+
+    <section class="metrics" aria-label="Current running profile">
+      <article class="metric-card"><span class="metric-label">CURRENT 5K</span><strong id="current-5k">–</strong><span class="metric-note">starting benchmark</span></article>
+      <article class="metric-card"><span class="metric-label">WEEKLY VOLUME</span><strong id="weekly-volume">–</strong><span class="metric-note">miles per week</span></article>
+      <article class="metric-card"><span class="metric-label">RUN FREQUENCY</span><strong id="frequency">–</strong><span class="metric-note">days per week</span></article>
+    </section>
+
+    <section class="section-card" id="plan-setup" hidden>
+      <div class="section-heading"><div><p class="eyebrow">YOUR TRAINING</p><h2>Create your plan</h2></div></div>
+      <label class="field">Race distance
+        <select id="distance">
+          <option value="5k">5K</option>
+          <option value="10k">10K</option>
+          <option value="half">Half marathon</option>
+          <option value="marathon">Marathon</option>
+        </select>
+      </label>
+      <label class="field">Runs per week
+        <select id="runs-per-week">
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5" selected>5</option>
+        </select>
+      </label>
+      <button class="btn" id="generate-btn">Generate plan</button>
+    </section>
+
+    <section class="section-card" id="week-card" hidden>
+      <div class="section-heading"><div><p class="eyebrow" id="plan-name">YOUR TRAINING</p><h2 id="week-title">This week</h2></div><span class="pill" id="week-progress"></span></div>
+      <div id="week-list"></div>
+      <button class="btn-link" id="reset-plan-btn">Start a new plan</button>
+    </section>
+
+    <section class="section-card">
+      <div class="section-heading"><div><p class="eyebrow">ACTIVITY</p><h2>Recent workouts</h2></div></div>
+      <div id="workout-list" class="empty-state compact">
+        <p>No workouts recorded yet.</p>
+      </div>
+      <button class="btn-link" id="more-runs-btn" hidden>Show more</button>
+    </section>
+
+    <section class="section-card">
+      <div class="section-heading"><div><p class="eyebrow">HISTORY</p><h2>Import past runs</h2></div></div>
+      <p class="profile-copy">Bring in runs from another app so they show up in your history. Apple Health: open Health, tap your picture, choose Export All Health Data, then upload the zip here. Other apps: a CSV with the columns <em>date</em>, <em>distance_miles</em> (or <em>distance_km</em>), and <em>duration</em> (like 32:10).</p>
+      <input type="file" id="import-file" accept=".zip,.xml,.csv" class="file-input">
+      <button class="btn" id="import-btn">Import runs</button>
+      <p class="profile-copy" id="import-status" hidden></p>
+    </section>
+
+    <section class="section-card profile-card">
+      <div class="section-heading"><div><p class="eyebrow">STARTING POINT</p><h2>Your running profile</h2></div><button class="btn-link" id="edit-profile-btn" style="margin:0">Edit</button></div>
+      <p class="profile-copy" id="profile-copy">These are the values used to build your plan. Update them as your fitness changes, then generate a new plan.</p>
+      <div class="profile-grid" id="profile-view">
+        <div><span>Longest run</span><strong id="longest-run">–</strong></div>
+        <div><span>Goal</span><strong id="goal-label">Not chosen yet</strong></div>
+        <div><span>Plan style</span><strong>Static plan</strong></div>
+        <div><span>Platform</span><strong>Mobile-first</strong></div>
+      </div>
+      <div id="profile-form" hidden>
+        <label class="field">Current 5K time (mm:ss)<input id="f-5k" type="text" inputmode="numeric" placeholder="33:00"></label>
+        <div class="field-row">
+          <label class="field">Weekly miles (min)<input id="f-miles-min" type="number" step="0.5" min="1"></label>
+          <label class="field">Weekly miles (max)<input id="f-miles-max" type="number" step="0.5" min="1"></label>
+        </div>
+        <label class="field">Longest recent run (miles)<input id="f-longest" type="number" step="0.5" min="1"></label>
+        <div class="field-row">
+          <label class="field">Runs per week (min)
+            <select id="f-runs-min"><option>3</option><option>4</option><option>5</option></select>
+          </label>
+          <label class="field">Runs per week (max)
+            <select id="f-runs-max"><option>3</option><option>4</option><option>5</option></select>
+          </label>
+        </div>
+        <p id="profile-error" class="form-error" hidden></p>
+        <button class="btn" id="save-profile-btn">Save profile</button>
+        <button class="btn-link" id="cancel-profile-btn">Cancel</button>
+      </div>
+    </section>
+    <footer>STRIDE · YOUR RUNS, YOUR PLAN</footer>
+  </main>
+  <div id="auth" class="overlay" hidden>
+    <div class="brand-mark" style="margin:0 auto 16px">S</div>
+    <h2 id="auth-title">Log in</h2>
+    <form id="auth-form">
+      <label class="field" id="name-field" hidden>Name<input id="auth-name" type="text" autocomplete="name"></label>
+      <label class="field">Email<input id="auth-email" type="email" autocomplete="email" required></label>
+      <label class="field">Password<input id="auth-password" type="password" autocomplete="current-password" minlength="8" required></label>
+      <p id="auth-error" class="form-error" hidden></p>
+      <button class="btn" type="submit" id="auth-submit">Log in</button>
+    </form>
+    <button class="btn-link" id="auth-toggle">New here? Create an account</button>
+  </div>
+
+  <div id="timer" class="timer" hidden>
+    <p class="eyebrow" id="timer-title"></p>
+    <div class="timer-clock" id="timer-clock">0:00</div>
+    <div id="timer-controls">
+      <button class="btn" id="timer-toggle">Start</button>
+      <button class="btn-link" id="timer-finish" hidden>Finish run</button>
+      <button class="btn-link" id="timer-cancel">Cancel</button>
+    </div>
+    <div id="timer-save" hidden>
+      <label class="field">Distance (miles)<input id="timer-miles" type="number" step="0.01" min="0"></label>
+      <button class="btn" id="timer-save-btn">Save run</button>
+    </div>
+  </div>
+  <script src="/static/js/app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("/static/service-worker.js"));
+    }
+  </script>
+</body>
+</html>

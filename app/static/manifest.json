@@ -1,0 +1,10 @@
+{
+  "name": "Stride Running Coach",
+  "short_name": "Stride",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#101b2d",
+  "description": "Your personal running plan and workout tracker.",
+  "icons": []
+}
